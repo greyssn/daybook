@@ -31,6 +31,10 @@ browser.
 
 Vanilla HTML/CSS/JavaScript, no dependencies, no build step. One file.
 
+## Credits
+
+Icons are from [Lucide](https://lucide.dev) (ISC license).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
