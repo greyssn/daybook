@@ -661,6 +661,16 @@
             <button class="btn small" type="submit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>Add</button>
           </form>
         </div>
+
+        <div class="card c-12">
+          <div class="card-head"><h3 data-icon="target">On my radar</h3><span class="muted small nums" id="radar-count"></span></div>
+          <p class="muted small" style="margin:-4px 0 8px;">General stuff worth keeping an eye on &mdash; not tied to today.</p>
+          <ul class="list" id="radar-list"></ul>
+          <form class="inline-form" id="radar-form">
+            <input type="text" id="radar-text" placeholder="Something to keep an eye on" />
+            <button class="btn small" type="submit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>Add</button>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -951,6 +961,7 @@
           { id: uid(), text:'Write chapter one', done:false }
         ]}
       ],
+      radar: [],
       days: {}
     };
   }
@@ -998,6 +1009,7 @@
     s.lifeWheel = Object.assign({}, d.lifeWheel, s.lifeWheel||{});
     s.goals = Array.isArray(s.goals) ? s.goals : d.goals;
     s.goals.forEach(function(g){ if(!g.id) g.id=uid(); if(!g.steps) g.steps=[]; });
+    s.radar = Array.isArray(s.radar) ? s.radar : [];
     s.days = s.days || {};
     return s;
   }
@@ -1353,6 +1365,9 @@
 
     // todo
     renderTodoToday(day);
+
+    // radar (not day-specific, but lives on the Today view)
+    renderRadar();
   }
 
   function renderSchedule(day){
@@ -1422,6 +1437,18 @@
     }).join('');
   }
 
+  function renderRadar(){
+    var left = state.radar.filter(function(t){return !t.done;}).length;
+    document.getElementById('radar-count').textContent = left ? (left+' open') : (state.radar.length ? 'all clear' : '');
+    document.getElementById('radar-list').innerHTML = state.radar.map(function(t,i){
+      return '<li class="item'+(t.done?' done':'')+'">'+
+        '<button class="chk'+(t.done?' on':'')+'" data-act="radar-toggle" data-i="'+i+'"></button>'+
+        '<span class="txt">'+esc(t.text)+'</span>'+
+        '<button class="btn ghost small icon-only" data-act="radar-del" data-i="'+i+'" aria-label="Delete">'+icon('x')+'</button>'+
+        '</li>';
+    }).join('') || '<li class="muted small" style="border:none; padding-left:0;">Nothing on your radar yet.</li>';
+  }
+
   // --- today interactions ---
   document.getElementById('view-today').addEventListener('click', function(e){
     var el = e.target.closest('[data-act]');
@@ -1474,6 +1501,14 @@
       document.getElementById('todo-count').textContent = left ? (left+' left') : (day.todo.length ? 'all done' : '');
     } else if(act==='todo-del'){
       var i = +el.dataset.i; day.todo.splice(i,1); save(); renderTodoToday(day);
+    } else if(act==='radar-toggle'){
+      var i = +el.dataset.i; state.radar[i].done = !state.radar[i].done; save();
+      el.classList.toggle('on', state.radar[i].done);
+      el.closest('li').classList.toggle('done', state.radar[i].done);
+      var rleft = state.radar.filter(function(t){return !t.done;}).length;
+      document.getElementById('radar-count').textContent = rleft ? (rleft+' open') : (state.radar.length ? 'all clear' : '');
+    } else if(act==='radar-del'){
+      var i = +el.dataset.i; state.radar.splice(i,1); save(); renderRadar();
     } else if(act==='sched-del'){
       day.events = day.events.filter(function(ev){ return ev.id !== el.dataset.id; });
       save(); renderSchedule(day);
@@ -1562,6 +1597,16 @@
     save();
     input.value = '';
     renderTodoToday(day);
+  });
+  document.getElementById('radar-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var input = document.getElementById('radar-text');
+    var t = input.value.trim();
+    if(!t) return;
+    state.radar.push({ text:t, done:false });
+    save();
+    input.value = '';
+    renderRadar();
   });
   document.getElementById('sort-braindump').addEventListener('click', function(){
     var ta = document.getElementById('braindump');
