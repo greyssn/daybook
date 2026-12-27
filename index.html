@@ -5,13 +5,6 @@
 <title>Daybook</title>
 <meta name="claude:search" content="Daybook is a single-page planner for your day, week and year. Track today's schedule, top priorities, habits, water, sleep and movement; plan your week on a time-blocked grid; rate your life balance on a radar chart and track yearly goals. Resembles a personal productivity dashboard or bullet-journal app." />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#1a140f" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Daybook" />
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-<link rel="icon" href="icons/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -470,10 +463,28 @@
   .evt2, .evt.allday-evt{ animation: evt-in var(--dur-fast) var(--ease); }
   footer.foot{ text-align:center; color:var(--text-dim); font-size:0.74rem; padding:10px 0 30px; }
 
+  #lock-screen{ position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #lock-screen .card{ max-width:320px; width:100%; text-align:center; }
+  #lock-screen .lock-icon{ margin:0 auto 14px; width:40px; height:40px; color:var(--accent); }
+  #lock-screen h3{ justify-content:center; }
+  #lock-screen p{ color:var(--text-dim); font-size:0.86rem; margin:4px 0 16px; }
+  #lock-screen input{ width:100%; text-align:center; font-size:1rem; margin-bottom:10px; }
+  #lock-screen .lock-error{ color:var(--bad); font-size:0.82rem; min-height:1.2em; margin-bottom:6px; }
+  #lock-screen .btn{ width:100%; justify-content:center; }
 
 </style>
 </head>
 <body data-palette="clay">
+<div id="lock-screen">
+  <div class="card">
+    <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+    <h3>Daybook is locked</h3>
+    <p>Enter the password to open it.</p>
+    <div class="lock-error" id="lock-error">&nbsp;</div>
+    <input type="password" id="lock-input" placeholder="Password" autocomplete="off" />
+    <button class="btn primary" id="lock-submit">Unlock</button>
+  </div>
+</div>
 <div id="ambient-wash" aria-hidden="true"></div>
 <canvas id="season-fx" aria-hidden="true"></canvas>
 <div class="shell">
@@ -729,6 +740,14 @@
           <input type="text" id="habit-add-text" placeholder="Add a habit" />
           <button class="btn small" type="submit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>Add</button>
         </form>
+      </div>
+
+      <div class="card" id="desktop-card" style="display:none;">
+        <h3 data-icon="monitor">Desktop app</h3>
+        <p class="muted small" id="desktop-copy">Install Daybook as its own app, with its own window and icon.</p>
+        <div class="row wrap">
+          <button class="btn small primary" id="desktop-install-btn" style="display:none;"></button>
+        </div>
       </div>
 
       <div class="card">
@@ -1188,7 +1207,8 @@
     heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />',
     gauge: '<path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" />',
     palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />',
-    database: '<ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5" /><path d="M3 12a9 3 0 0 0 18 0" />'
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5" /><path d="M3 12a9 3 0 0 0 18 0" />',
+    monitor: '<rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" />'
   };
   function icon(name, cls){ return '<svg class="icon'+(cls?(' '+cls):'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[name]||'')+'</svg>'; }
 
@@ -2064,14 +2084,120 @@
   draw(reduced ? 0 : performance.now());
 })();
 </script>
-<script>
-  // Register the service worker for offline app-shell caching. This never touches
-  // localStorage (the planner's own data store), so updates can't erase saved data.
-  if('serviceWorker' in navigator){
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){ /* offline support unavailable; app still works online */ });
-    });
+<script type="module">
+  // Lets Daybook be installed as a desktop app from the Claude desktop app.
+  // Outside that app (a browser, the artifact panel, mobile) this only ever
+  // offers an Install/Open button; it never changes planner data or behavior.
+  function drawDockIcon(){
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#1a140f';
+    ctx.fillRect(0, 0, 256, 256);
+    var cx = 128, cy = 128, r = 104;
+    ctx.lineWidth = 25;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#473726';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#eaa24c';
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, 0); ctx.stroke();
+    ctx.fillStyle = '#eaa24c';
+    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
+    return c.toDataURL('image/png');
   }
+
+  (async function(){
+    var card = document.getElementById('desktop-card');
+    var copy = document.getElementById('desktop-copy');
+    var btn = document.getElementById('desktop-install-btn');
+    if(!card || !btn) return;
+
+    function explain(text){
+      card.style.display = '';
+      copy.textContent = text;
+      btn.style.display = 'none';
+    }
+
+    var desktop = null;
+    try{ desktop = await (window.claude && window.claude.use ? window.claude.use('desktop') : null); }catch(e){}
+
+    if(!desktop){
+      explain('This installs only from the Claude desktop app (the native Mac/Windows/Linux app, not a browser tab). Open this page there to install it.');
+      return;
+    }
+
+    if(desktop.app){
+      // This window IS the installed app: give it its own Dock/taskbar icon.
+      desktop.app.dock.setIcon(drawDockIcon()).catch(function(){});
+      card.style.display = 'none';
+      return;
+    }
+
+    function render(state){
+      if(state === 'available'){
+        card.style.display = '';
+        copy.textContent = 'Install Daybook as its own app, with its own window and icon.';
+        btn.style.display = '';
+        btn.textContent = 'Install as app';
+        btn.onclick = function(){
+          btn.disabled = true;
+          desktop.install.request().then(function(result){
+            btn.disabled = false;
+            if(result === 'installed') render('installed');
+            else if(result === 'cancelled'){ /* keep the button as-is */ }
+            else render(result);
+          }, function(){ btn.disabled = false; });
+        };
+      } else if(state === 'installed'){
+        card.style.display = '';
+        copy.textContent = 'Daybook is installed as its own app.';
+        btn.style.display = '';
+        btn.textContent = 'Open app';
+        btn.onclick = function(){
+          if(!desktop.install.open) return;
+          btn.disabled = true;
+          desktop.install.open().then(function(){ btn.disabled = false; }, function(){ btn.disabled = false; });
+        };
+      } else {
+        explain('Installing isn\u2019t available from this view (for example, a pop-out or preview window). Open Daybook as a normal tab in the Claude desktop app to install it.');
+      }
+    }
+    render(await desktop.install.state());
+  })();
+</script>
+<script>
+  // Simple password gate: a deterrent against casual link-forwarding, not real
+  // security (the password below sits in this page's own source, same as any
+  // client-side check). To change it, edit LOCK_PASSWORD and republish.
+  (function(){
+    var LOCK_PASSWORD = 'daybook2026';
+    var UNLOCK_KEY = 'daybook-unlocked';
+
+    var screen = document.getElementById('lock-screen');
+    var shell = document.querySelector('.shell');
+    if(localStorage.getItem(UNLOCK_KEY) === 'yes'){ screen.remove(); return; }
+
+    document.body.style.overflow = 'hidden';
+    if(shell) shell.inert = true; // also blocks keyboard-tabbing behind the lock screen
+    var input = document.getElementById('lock-input');
+    var error = document.getElementById('lock-error');
+
+    function tryUnlock(){
+      if(input.value === LOCK_PASSWORD){
+        try{ localStorage.setItem(UNLOCK_KEY, 'yes'); }catch(e){}
+        document.body.style.overflow = '';
+        if(shell) shell.inert = false;
+        screen.remove();
+      } else {
+        error.textContent = 'Wrong password \u2014 try again.';
+        input.value = '';
+        input.focus();
+      }
+    }
+    document.getElementById('lock-submit').addEventListener('click', tryUnlock);
+    input.addEventListener('keydown', function(e){ if(e.key === 'Enter') tryUnlock(); });
+    input.focus();
+  })();
 </script>
 
 </body>
