@@ -400,6 +400,20 @@
   .week-inline-add{ position:absolute; left:2px; right:2px; z-index:5; background:var(--bg-elev-2); border:1.5px solid var(--accent); border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,0.35); padding:2px; }
   .week-inline-add input{ width:100%; font-size:0.72rem; padding:4px 6px; background:transparent; border:none; color:var(--text); }
   .week-inline-add input:focus{ outline:none; }
+
+  .month-grid{ display:grid; grid-template-columns:repeat(7,1fr); min-width:700px; }
+  .month-dow{ padding:8px 6px; text-align:center; font-size:0.68rem; letter-spacing:0.06em; color:var(--text-dim); text-transform:uppercase; border-bottom:1px solid var(--border); background:var(--bg-elev-2); }
+  .month-cell{ position:relative; min-height:92px; padding:5px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); cursor:pointer; display:flex; flex-direction:column; gap:2px; }
+  .month-cell:nth-child(7n){ border-right:none; }
+  .month-cell.other-month{ opacity:0.38; }
+  .month-cell.today{ background-color:var(--accent-soft); }
+  .month-cell.today .month-daynum{ color:var(--accent); font-weight:700; }
+  .month-daynum{ font-size:0.76rem; font-weight:600; }
+  .month-chips{ display:flex; flex-direction:column; gap:2px; overflow:hidden; }
+  .month-chips .evt{ font-size:0.62rem; padding:1px 4px; margin-bottom:0; }
+  .month-inline-add{ background:var(--bg-elev-2); border:1.5px solid var(--accent); border-radius:6px; padding:2px; margin-top:2px; }
+  .month-inline-add input{ width:100%; font-size:0.68rem; padding:3px 5px; background:transparent; border:none; color:var(--text); }
+  .month-inline-add input:focus{ outline:none; }
   .evt{ background:var(--accent); color:var(--accent-contrast); border-radius:5px; padding:2px 5px; font-size:0.68rem; font-weight:600; line-height:1.25; margin-bottom:2px; cursor:default; overflow-wrap:anywhere; position:relative; }
   .evt .x{ float:right; opacity:0.7; cursor:pointer; padding-left:4px; }
   .evt.allday-evt{ border-radius:999px; text-align:center; }
@@ -507,6 +521,7 @@
     <nav class="tabs" role="tablist" id="tabs">
       <button role="tab" data-view="today" aria-selected="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></svg>Today</button>
       <button role="tab" data-view="week" aria-selected="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M16 2v3" /><path d="M3 9h18" /><path d="M8 2v3" /><path d="M17 13h-6" /><path d="M13 17H7" /><path d="M7 13h.01" /><path d="M17 17h.01" /></svg>Week</button>
+      <button role="tab" data-view="month" aria-selected="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg>Month</button>
       <button role="tab" data-view="year" aria-selected="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg>Year</button>
       <button role="tab" data-view="settings" aria-selected="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>Settings</button>
     </nav>
@@ -698,6 +713,24 @@
       </div>
       <div class="card" style="padding:0; overflow-x:auto;">
         <div id="week-grid-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ===================== MONTH ===================== -->
+    <section class="view" id="view-month">
+      <div class="card">
+        <div class="week-head">
+          <h2 class="week-title" id="month-title"></h2>
+          <div class="week-nav">
+            <button class="btn small icon-only" id="month-prev" aria-label="Previous month"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg></button>
+            <button class="btn small" id="month-this">This month</button>
+            <button class="btn small icon-only" id="month-next" aria-label="Next month"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></button>
+          </div>
+        </div>
+        <div class="hint">Click any day to add something there &mdash; type a time like "4pm" to set one. Click an event's &times; to remove it.</div>
+      </div>
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <div id="month-grid-wrap"></div>
       </div>
     </section>
 
@@ -1261,6 +1294,7 @@
     document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-'+name); });
     document.querySelectorAll('#tabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.view===name)); });
     if(name==='week') renderWeek();
+    if(name==='month') renderMonth();
     if(name==='year') renderYear();
     if(name==='settings') renderSettings();
     if(name==='today') renderToday();
@@ -1809,6 +1843,100 @@
     save();
     input.value = '';
     renderWeek();
+  });
+
+  /* ================= MONTH ================= */
+  var monthOffset = 0;
+
+  function renderMonth(){
+    var now = new Date();
+    var viewDate = new Date(now.getFullYear(), now.getMonth()+monthOffset, 1);
+    var y = viewDate.getFullYear(), m = viewDate.getMonth();
+    document.getElementById('month-title').textContent = MONTH_FULL[m]+' '+y;
+
+    var gridStart = startOfWeek(viewDate);
+    var afterLast = new Date(y, m+1, 1);
+    var cells = []; var cur = gridStart;
+    while(cur < afterLast || cells.length % 7 !== 0){ cells.push(new Date(cur)); cur = addDays(cur,1); }
+
+    var todayStr = todayKey();
+    var headHtml = WD_SHORT.map(function(w){ return '<div class="month-dow">'+w+'</div>'; }).join('');
+
+    var cellsHtml = cells.map(function(d){
+      var key = dateKey(d);
+      var inMonth = d.getMonth()===m;
+      var isToday = key===todayStr;
+      var day = state.days[key];
+      var hol = holidayFor(key);
+      var events = day ? day.events.slice().sort(function(a,b){
+        var am = a.h==null?-1:a.h*60+a.min, bm = b.h==null?-1:b.h*60+b.min;
+        return am-bm;
+      }) : [];
+      var MAX_SHOW = 3;
+      var shown = events.slice(0, MAX_SHOW);
+      var extra = events.length - shown.length;
+      var chipsHtml = (hol ? '<div class="evt holiday-evt">'+esc(hol)+'</div>' : '') +
+        shown.map(function(ev){
+          var cat = ev.cat||'personal';
+          var label = (ev.h!=null ? formatTime(ev.h,ev.min)+' ' : '') + esc(ev.text);
+          return '<div class="evt" style="background:'+catColor(cat)+';color:'+catText(cat)+';">'+label+'<span class="x" data-act="month-del" data-key="'+key+'" data-id="'+ev.id+'">&times;</span></div>';
+        }).join('') +
+        (extra>0 ? '<div class="muted small" style="font-size:0.6rem;">+'+extra+' more</div>' : '');
+
+      return '<div class="month-cell'+(inMonth?'':' other-month')+(isToday?' today':'')+'" data-key="'+key+'">'+
+        '<div class="month-daynum nums">'+d.getDate()+'</div>'+
+        '<div class="month-chips">'+chipsHtml+'</div>'+
+        '</div>';
+    }).join('');
+
+    document.getElementById('month-grid-wrap').innerHTML = '<div class="month-grid">'+headHtml+cellsHtml+'</div>';
+  }
+  document.getElementById('month-prev').addEventListener('click', function(){ monthOffset--; renderMonth(); });
+  document.getElementById('month-next').addEventListener('click', function(){ monthOffset++; renderMonth(); });
+  document.getElementById('month-this').addEventListener('click', function(){ monthOffset=0; renderMonth(); });
+
+  function closeOpenMonthAdd(){
+    var box = document.querySelector('.month-inline-add');
+    if(!box) return;
+    var input = box.querySelector('input');
+    var line = input.value.trim();
+    var key = box.dataset.key;
+    box.remove();
+    if(line){
+      var tm = parseTime(line);
+      var text = cleanText(line, tm) || 'Untitled';
+      var day = ensureDay(state, key);
+      day.events.push({ id: uid(), h: tm?tm.h:null, min: tm?tm.min:0, durMin:60, cat:'personal', text: text });
+      save();
+      renderMonth();
+    }
+  }
+  document.getElementById('month-grid-wrap').addEventListener('click', function(e){
+    if(e.target.closest('.month-inline-add')) return;
+
+    var del = e.target.closest('[data-act="month-del"]');
+    closeOpenMonthAdd();
+    if(del){
+      var day = state.days[del.dataset.key];
+      if(day){ day.events = day.events.filter(function(ev){ return ev.id!==del.dataset.id; }); save(); renderMonth(); }
+      return;
+    }
+
+    var cell = e.target.closest('.month-cell');
+    if(!cell || e.target.closest('.evt')) return;
+
+    var box = document.createElement('div');
+    box.className = 'month-inline-add';
+    box.dataset.key = cell.dataset.key;
+    box.innerHTML = '<input type="text" placeholder="Add \u2014 e.g. 4pm dentist" />';
+    cell.appendChild(box);
+    box.querySelector('input').focus();
+  });
+  document.getElementById('month-grid-wrap').addEventListener('keydown', function(e){
+    var box = e.target.closest('.month-inline-add');
+    if(!box) return;
+    if(e.key==='Enter'){ e.preventDefault(); closeOpenMonthAdd(); }
+    else if(e.key==='Escape'){ box.remove(); }
   });
 
   /* ================= YEAR ================= */
