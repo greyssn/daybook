@@ -4,7 +4,7 @@
 //
 // Bump CACHE_VERSION whenever app-shell files change. Old caches are
 // deleted on activate, so nothing stale lingers after an update.
-var CACHE_VERSION = 'v5';
+var CACHE_VERSION = 'v6';
 var CACHE_NAME = 'daybook-shell-' + CACHE_VERSION;
 
 var APP_SHELL = [

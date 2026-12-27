@@ -397,6 +397,9 @@
   }
   .day-col:last-child{ border-right:none; }
   .day-col.today-col{ background-color:var(--accent-soft); }
+  .week-inline-add{ position:absolute; left:2px; right:2px; z-index:5; background:var(--bg-elev-2); border:1.5px solid var(--accent); border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,0.35); padding:2px; }
+  .week-inline-add input{ width:100%; font-size:0.72rem; padding:4px 6px; background:transparent; border:none; color:var(--text); }
+  .week-inline-add input:focus{ outline:none; }
   .evt{ background:var(--accent); color:var(--accent-contrast); border-radius:5px; padding:2px 5px; font-size:0.68rem; font-weight:600; line-height:1.25; margin-bottom:2px; cursor:default; overflow-wrap:anywhere; position:relative; }
   .evt .x{ float:right; opacity:0.7; cursor:pointer; padding-left:4px; }
   .evt.allday-evt{ border-radius:999px; text-align:center; }
@@ -434,6 +437,7 @@
   .heat-cell.lvl-3{ background:var(--accent); }
   .heat-cell.is-today{ outline:1.5px solid var(--text); outline-offset:1px; }
   .heat-cell.is-holiday{ box-shadow:0 0 0 1px var(--accent) inset; }
+  .heat-cell.is-complete{ background:#4f9d6e; }
 
   .goal-card{ border:1px solid var(--border); border-radius:var(--radius-s); padding:10px 12px; background:var(--bg-elev-2); display:flex; flex-direction:column; gap:6px; }
   .goal-title{ font-weight:700; font-size:0.94rem; background:transparent; border:none; width:100%; padding:2px 0; }
@@ -1073,6 +1077,22 @@
     }
     state.habits.forEach(function(h){ if(h.log && h.log[key]) s++; });
     return s;
+  }
+
+  // A day counts as "completed" once everything that was set for it is checked off:
+  // every top-3 priority that has text, every to-do, and every habit due that weekday.
+  function isDayComplete(key){
+    var day = state.days[key];
+    if(!day) return false;
+    var dow = new Date(key+'T00:00:00').getDay();
+    var hasTop3 = (day.top3||[]).some(function(t){ return t.text; });
+    var top3Done = (day.top3||[]).every(function(t){ return !t.text || t.done; });
+    var hasTodo = (day.todo||[]).length>0;
+    var todoDone = (day.todo||[]).every(function(t){ return t.done; });
+    var dueHabits = state.habits.filter(function(h){ return h.days.indexOf(dow)!==-1; });
+    var habitsDone = dueHabits.every(function(h){ return h.log && h.log[key]; });
+    var hadAnything = hasTop3 || hasTodo || dueHabits.length>0;
+    return hadAnything && top3Done && todoDone && habitsDone;
   }
 
   function habitStreak(h){
@@ -1718,25 +1738,59 @@
   document.getElementById('week-prev').addEventListener('click', function(){ weekOffset--; renderWeek(); });
   document.getElementById('week-next').addEventListener('click', function(){ weekOffset++; renderWeek(); });
   document.getElementById('week-this').addEventListener('click', function(){ weekOffset=0; renderWeek(); });
+  function closeOpenInlineAdd(){
+    var box = document.querySelector('.week-inline-add');
+    if(!box) return;
+    var input = box.querySelector('input');
+    var text = input.value.trim();
+    var key = box.dataset.key, hour = +box.dataset.hour, minute = +box.dataset.minute;
+    box.remove();
+    if(text){
+      var day = ensureDay(state, key);
+      day.events.push({ id: uid(), h: hour, min: minute, durMin:60, cat:'personal', text: text });
+      save();
+      renderWeek();
+    }
+  }
+
   document.getElementById('week-grid-wrap').addEventListener('click', function(e){
+    // clicking inside an already-open inline box shouldn't close it
+    if(e.target.closest('.week-inline-add')) return;
+
     var del = e.target.closest('[data-act="week-del"]');
+    closeOpenInlineAdd();
     if(del){
       var day = state.days[del.dataset.key];
       if(day){ day.events = day.events.filter(function(ev){ return ev.id!==del.dataset.id; }); save(); renderWeek(); }
       return;
     }
-    // clicking empty space in a day column focuses the quick-add box, pre-filled for that slot
+
+    // click any day, any time slot in the grid to add an event right there, like Google Calendar
     var col = e.target.closest('.day-col');
     if(!col || e.target.closest('.evt2')) return;
+
     var rect = col.getBoundingClientRect();
     var y = e.clientY - rect.top;
     var totalMin = WEEK_START_HOUR*60 + Math.round((y/WEEK_HOUR_PX*60)/30)*30;
     totalMin = Math.max(WEEK_START_HOUR*60, Math.min(WEEK_END_HOUR*60-30, totalMin));
     var hour = Math.floor(totalMin/60), minute = totalMin%60;
-    var d = new Date(col.dataset.key+'T00:00:00');
-    var qa = document.getElementById('week-quickadd');
-    qa.value = WEEKDAY_FULL[d.getDay()].slice(0,3).toLowerCase()+' '+formatTime(hour,minute)+' ';
-    qa.focus();
+    var top = (totalMin - WEEK_START_HOUR*60)/60*WEEK_HOUR_PX;
+
+    var box = document.createElement('div');
+    box.className = 'week-inline-add';
+    box.style.top = top+'px';
+    box.dataset.key = col.dataset.key;
+    box.dataset.hour = hour;
+    box.dataset.minute = minute;
+    box.innerHTML = '<input type="text" placeholder="'+formatTime(hour,minute)+' \u2014 event title" />';
+    col.appendChild(box);
+    box.querySelector('input').focus();
+  });
+  document.getElementById('week-grid-wrap').addEventListener('keydown', function(e){
+    var box = e.target.closest('.week-inline-add');
+    if(!box) return;
+    if(e.key==='Enter'){ e.preventDefault(); closeOpenInlineAdd(); }
+    else if(e.key==='Escape'){ box.remove(); }
   });
 
   document.getElementById('week-quickadd-form').addEventListener('submit', function(e){
@@ -1799,7 +1853,8 @@
       var level = score===0?0: score<=2?1: score<=4?2:3;
       var isToday = key===todayKey();
       var hol = holidayFor(key);
-      cells += '<div class="heat-cell lvl-'+level+(isToday?' is-today':'')+(hol?' is-holiday':'')+'" title="'+d.toDateString()+(hol?' \u2014 '+hol:'')+': '+score+' logged"></div>';
+      var complete = isDayComplete(key);
+      cells += '<div class="heat-cell lvl-'+level+(complete?' is-complete':'')+(isToday?' is-today':'')+(hol?' is-holiday':'')+'" title="'+d.toDateString()+(hol?' \u2014 '+hol:'')+': '+(complete?'completed day, ':'')+score+' logged"></div>';
     }
     document.getElementById('year-heat').innerHTML = cells;
     document.getElementById('year-heat-count').textContent = logged+' day'+(logged===1?'':'s')+' logged';
