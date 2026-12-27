@@ -20,16 +20,42 @@ account, no server — open `index.html` in any browser and it just works.
 ## Using it
 
 Open `index.html` directly in a browser (double-click it, or drag it into
-a browser window). Everything you enter is saved to that browser's
-`localStorage` — it stays on your device and isn't sent anywhere.
+a browser window), or visit the hosted copy at
+**https://greyssn.github.io/daybook/**. Everything you enter is saved to
+that browser's `localStorage` — it stays on your device and isn't sent
+anywhere.
 
 To back up or move your data: open Settings → **Show backup code**, copy
 the text, and paste it into **Load a backup code** on another device or
 browser.
 
+## Installing it as an app
+
+When served over HTTPS (e.g. the GitHub Pages copy of this repo), Daybook
+is an installable Progressive Web App: it has a web app manifest and a
+service worker that caches the app shell for offline use, without ever
+touching your saved planner data (that stays in `localStorage`, which the
+service worker never reads or writes).
+
+- **Desktop Chrome/Edge**: click the install icon (⊕) in the address bar,
+  or Menu → "Install Daybook…"
+- **Android (Chrome)**: Menu → "Add to Home screen" / "Install app"
+- **iPhone/iPad (Safari)**: Share button → "Add to Home Screen" (Safari
+  doesn't show an automatic install prompt, but this gives the same
+  standalone, full-screen app icon)
+
+Once installed it opens in its own window with no browser chrome, and
+works offline — reopen it without a connection and it loads instantly
+from the cached app shell, with your data exactly as you left it. An app
+update (a new deploy of this repo) replaces the cached shell automatically
+the next time you're online; it never touches your saved data, which lives
+entirely outside the service worker's cache.
+
 ## Tech
 
-Vanilla HTML/CSS/JavaScript, no dependencies, no build step. One file.
+Vanilla HTML/CSS/JavaScript, no dependencies, no build step. One main file,
+plus a web app manifest, a service worker, and a handful of icons for PWA
+installability.
 
 ## Credits
 
