@@ -718,6 +718,11 @@
               <option value="60" selected>1 hr</option>
               <option value="90">1.5 hr</option>
               <option value="120">2 hr</option>
+              <option value="180">3 hr</option>
+              <option value="240">4 hr</option>
+              <option value="360">6 hr</option>
+              <option value="480">8 hr</option>
+              <option value="allday">All day</option>
             </select>
             <input type="text" id="sched-text" placeholder="Add to the schedule" style="flex:1; min-width:120px;" />
             <button class="btn small" type="submit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>Add</button>
@@ -1784,15 +1789,25 @@
         '<span class="dot" style="background:'+(c.color||'var(--accent)')+';"></span>'+c.label+'</button>';
     }).join('');
   }
+  document.getElementById('sched-dur').addEventListener('change', function(){
+    var isAllDay = this.value === 'allday';
+    var timeInput = document.getElementById('sched-time');
+    timeInput.disabled = isAllDay;
+    timeInput.style.opacity = isAllDay ? '0.4' : '';
+  });
   document.getElementById('sched-form').addEventListener('submit', function(e){
     e.preventDefault();
     var t = document.getElementById('sched-text').value.trim();
-    var tm = document.getElementById('sched-time').value;
-    var dur = parseInt(document.getElementById('sched-dur').value,10)||60;
+    var durVal = document.getElementById('sched-dur').value;
     if(!t) return;
-    var parts = tm.split(':'); var h = parseInt(parts[0],10), min = parseInt(parts[1],10)||0;
     var day = ensureDay(state, todayKey());
-    day.events.push({ id: uid(), h: h, min: min, durMin: dur, cat: pendingCat, text: t });
+    if(durVal === 'allday'){
+      day.events.push({ id: uid(), h: null, min: 0, durMin: 60, cat: pendingCat, text: t });
+    } else {
+      var tm = document.getElementById('sched-time').value;
+      var parts = tm.split(':'); var h = parseInt(parts[0],10), min = parseInt(parts[1],10)||0;
+      day.events.push({ id: uid(), h: h, min: min, durMin: parseInt(durVal,10)||60, cat: pendingCat, text: t });
+    }
     save();
     document.getElementById('sched-text').value = '';
     renderSchedule(day);
