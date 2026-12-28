@@ -2860,5 +2860,34 @@
   })();
 </script>
 
+<script>
+(function(){
+  "use strict";
+  if(!('serviceWorker' in navigator)) return;
+  // Once a new version takes over an already-running tab, reload so it
+  // actually shows it instead of silently running stale code until the
+  // next full reopen. Skip the very first-ever install (nothing to
+  // replace yet) so that doesn't cause a needless reload-flash.
+  var hadController = !!navigator.serviceWorker.controller;
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(refreshing || !hadController) { hadController = true; return; }
+    refreshing = true;
+    window.location.reload();
+  });
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').then(function(reg){
+      reg.update();
+      // Re-check whenever the app comes back to the foreground (reopened
+      // from the Dock/Home Screen, switched back to) so an update doesn't
+      // sit unnoticed until the next unrelated page load.
+      document.addEventListener('visibilitychange', function(){
+        if(document.visibilityState === 'visible') reg.update();
+      });
+    }).catch(function(err){ console.error('Daybook service worker registration failed', err); });
+  });
+})();
+</script>
+
 </body>
 </html>
