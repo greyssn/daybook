@@ -108,7 +108,7 @@
     -webkit-mask-image: linear-gradient(to top, black 0%, transparent 70%);
     mask-image: linear-gradient(to top, black 0%, transparent 70%);
   }
-  [data-palette="cockpit"] #floor-grid{ opacity:0.5; }
+  [data-palette="cockpit"] #floor-grid{ opacity:0.65; }
   header, main, footer{ position:relative; z-index:1; }
   /* theme-switch smoothing: these surfaces cross-fade when a palette changes */
   body, .card, .btn, input, textarea, select, .evt2, .evt, .glass, .bar, .week-grid2,
@@ -512,55 +512,120 @@
   #lock-screen .btn{ width:100%; justify-content:center; }
 
   /* ================= cockpit palette: real 3D effects ================= */
+  [data-palette="cockpit"] #ambient-wash{ opacity:1; filter:blur(70px); }
+  [data-palette="cockpit"] body::before{
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background: radial-gradient(120% 90% at 50% 38%, transparent 45%, color-mix(in srgb, var(--bg) 70%, black) 100%);
+  }
   [data-palette="cockpit"] .card{
     transform-style: preserve-3d;
+    border-color: color-mix(in srgb, var(--accent) 16%, var(--border));
     transition: transform 120ms var(--ease), border-color var(--dur-med) var(--ease), box-shadow var(--dur-med) var(--ease);
   }
   [data-palette="cockpit"] .card.is-tilting{
-    transform: perspective(900px) rotateX(var(--tilty,0deg)) rotateY(var(--tiltx,0deg)) translateZ(2px);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent) inset, 0 24px 44px -20px color-mix(in srgb, var(--accent) 30%, rgba(0,0,0,0.6));
+    transform: perspective(900px) rotateX(var(--tilty,0deg)) rotateY(var(--tiltx,0deg)) translateZ(6px) scale(1.008);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent) inset, 0 30px 54px -20px color-mix(in srgb, var(--accent) 42%, rgba(0,0,0,0.65));
   }
   [data-palette="cockpit"] .card::after{
     content:''; position:absolute; inset:0; pointer-events:none; opacity:0; border-radius:inherit;
-    background: radial-gradient(280px circle at var(--sx,50%) var(--sy,50%), rgba(255,255,255,0.16), transparent 62%);
+    background: radial-gradient(320px circle at var(--sx,50%) var(--sy,50%), rgba(255,255,255,0.22), transparent 62%);
     transition: opacity 150ms ease; mix-blend-mode:screen;
   }
   [data-palette="cockpit"] .card.is-tilting::after{ opacity:1; }
+  [data-palette="cockpit"] .card::before{
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0; border-radius:inherit; z-index:1;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent) inset;
+    transition: opacity 150ms ease;
+  }
+  [data-palette="cockpit"] .card.is-tilting::before{ opacity:1; }
 
   /* extruded progress bar: lit top face (rotateX) + glowing front face (translateZ) */
   [data-palette="cockpit"] .goal-progress{
-    height:10px; perspective:140px; background:var(--bg-elev-2);
+    height:11px; perspective:140px; background:var(--bg-elev-2);
     box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent) inset, 0 -1px 0 rgba(0,0,0,0.4) inset;
   }
   [data-palette="cockpit"] .goal-progress > div{
     position:relative; background:linear-gradient(180deg, color-mix(in srgb, var(--good) 88%, white), var(--good));
-    transform-style:preserve-3d; transform:translateZ(3px);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--good) 70%, transparent), 0 0 2px color-mix(in srgb, var(--good) 90%, transparent);
+    transform-style:preserve-3d; transform:translateZ(4px);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--good) 80%, transparent), 0 0 3px color-mix(in srgb, var(--good) 95%, transparent);
   }
   [data-palette="cockpit"] .goal-progress > div::after{
     content:''; position:absolute; left:0; right:0; top:0; height:4px;
-    background:color-mix(in srgb, var(--good) 40%, white);
+    background:color-mix(in srgb, var(--good) 45%, white);
     transform:rotateX(90deg) translateZ(2px); transform-origin:top;
   }
 
-  /* raised, glowing heat-map tiles instead of flat blocks */
+  /* raised, glowing heat-map tiles with real translateZ extrusion */
+  .heat-grid{ perspective:220px; }
   [data-palette="cockpit"] .heat-cell{
+    transform:translateZ(0px); transition: transform 150ms var(--ease), box-shadow 150ms var(--ease);
     box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset, 0 2px 4px rgba(0,0,0,0.45);
   }
   [data-palette="cockpit"] .heat-cell.lvl-1, [data-palette="cockpit"] .heat-cell.lvl-2, [data-palette="cockpit"] .heat-cell.lvl-3{
-    box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent), 0 2px 5px rgba(0,0,0,0.5);
+    transform:translateZ(3px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 0 9px color-mix(in srgb, var(--accent) 60%, transparent), 0 2px 5px rgba(0,0,0,0.5);
   }
   [data-palette="cockpit"] .heat-cell.is-complete{
-    background:var(--good);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 0 9px color-mix(in srgb, var(--good) 65%, transparent), 0 2px 5px rgba(0,0,0,0.5);
+    background:var(--good); transform:translateZ(5px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 0 11px color-mix(in srgb, var(--good) 70%, transparent), 0 3px 6px rgba(0,0,0,0.5);
   }
+  [data-palette="cockpit"] .heat-cell:hover{ transform:translateZ(7px) scale(1.12); z-index:2; }
 
-  /* glowing instrument-style rings */
+  /* glowing instrument-style rings + gauges */
+  [data-palette="cockpit"] .ring-wrap .ring-bg{ filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5)); }
   [data-palette="cockpit"] .ring-wrap .ring-fg{
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent));
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 75%, transparent));
   }
   [data-palette="cockpit"] .ring-wrap.is-done .ring-fg{
-    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 90%, transparent));
+    filter: drop-shadow(0 0 9px color-mix(in srgb, var(--accent) 95%, transparent));
+    animation: cockpit-glow-pulse 2.4s ease-in-out infinite;
+  }
+  [data-palette="cockpit"] #water-fill-rect{
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 70%, transparent));
+  }
+
+  /* tactile, lit controls */
+  [data-palette="cockpit"] .btn{
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent) inset, 0 2px 0 rgba(0,0,0,0.35);
+    transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), border-color var(--dur-med) var(--ease);
+  }
+  [data-palette="cockpit"] .btn:hover{
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent) inset, 0 2px 0 rgba(0,0,0,0.35), 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  [data-palette="cockpit"] .btn:active{ transform:translateY(2px) scale(0.97); box-shadow:0 1px 2px rgba(0,0,0,0.4) inset; }
+  [data-palette="cockpit"] .btn.primary{ box-shadow: 0 1px 0 rgba(255,255,255,0.3) inset, 0 2px 0 color-mix(in srgb, var(--accent-contrast) 40%, black), 0 0 16px color-mix(in srgb, var(--accent) 50%, transparent); }
+  [data-palette="cockpit"] nav.tabs button[aria-selected="true"]{
+    box-shadow:0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  [data-palette="cockpit"] input[type="text"]:focus, [data-palette="cockpit"] input[type="number"]:focus,
+  [data-palette="cockpit"] input[type="time"]:focus, [data-palette="cockpit"] input[type="password"]:focus,
+  [data-palette="cockpit"] textarea:focus, [data-palette="cockpit"] select:focus{
+    box-shadow:0 0 0 1px var(--accent), 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  [data-palette="cockpit"] li.item .chk.on{
+    box-shadow:0 0 0 1px var(--good), 0 0 9px color-mix(in srgb, var(--good) 70%, transparent);
+  }
+  [data-palette="cockpit"] .pill-row button.on{
+    box-shadow:0 0 0 1px var(--accent), 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  [data-palette="cockpit"] .hdot.hd-on{ box-shadow:0 0 6px color-mix(in srgb, var(--good) 75%, transparent); }
+  [data-palette="cockpit"] .dow button.on{ box-shadow:0 0 6px color-mix(in srgb, var(--accent) 70%, transparent); }
+
+  @keyframes cockpit-glow-pulse{
+    0%, 100%{ filter: drop-shadow(0 0 9px color-mix(in srgb, var(--accent) 95%, transparent)); }
+    50%{ filter: drop-shadow(0 0 15px color-mix(in srgb, var(--accent) 100%, transparent)); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    [data-palette="cockpit"] .ring-wrap.is-done .ring-fg{ animation:none; }
+    [data-palette="cockpit"] #floor-grid{ animation:none !important; }
+  }
+  @media (prefers-reduced-motion: no-preference){
+    [data-palette="cockpit"] #floor-grid{ animation: cockpit-grid-drift 7s linear infinite; }
+  }
+  @keyframes cockpit-grid-drift{
+    0%{ background-position: 0 0, 0 0; }
+    100%{ background-position: 0 56px, 0 0; }
   }
 
 </style>
@@ -2123,7 +2188,7 @@
     if(!card) return;
     var r = card.getBoundingClientRect();
     var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    var maxDeg = 6;
+    var maxDeg = 9;
     card.style.setProperty('--tiltx', ((px-0.5)*2*maxDeg).toFixed(2)+'deg');
     card.style.setProperty('--tilty', (-(py-0.5)*2*maxDeg).toFixed(2)+'deg');
     card.style.setProperty('--sx', (px*100).toFixed(1)+'%');
