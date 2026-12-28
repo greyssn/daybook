@@ -630,6 +630,61 @@
     100%{ background-position: 0 56px, 0 0; }
   }
 
+  /* ---- cockpit: header + boxes get the same raised/lit instrument-panel
+     treatment as the cards, instead of sitting flat ---- */
+  [data-palette="cockpit"] header.topbar{
+    background:color-mix(in srgb, var(--bg-elev) 65%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 26px -18px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  [data-palette="cockpit"] header.topbar::after{
+    content:''; position:absolute; left:0; right:0; bottom:-1px; height:1px; pointer-events:none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 65%, transparent) 50%, transparent);
+  }
+  [data-palette="cockpit"] .brand svg{ filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent)); }
+  [data-palette="cockpit"] nav.tabs{
+    background: var(--bg-elev-2); border-radius:999px; padding:4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.5) inset, 0 1px 0 rgba(255,255,255,0.04);
+  }
+  [data-palette="cockpit"] nav.tabs button{ transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform 90ms var(--ease); }
+  [data-palette="cockpit"] nav.tabs button[aria-selected="true"]{ transform:translateY(-1px); }
+  [data-palette="cockpit"] .clock{
+    background:var(--bg-elev-2); padding:5px 12px; border-radius:8px; color:var(--text);
+    box-shadow:0 1px 2px rgba(0,0,0,0.45) inset, 0 0 9px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  [data-palette="cockpit"] .clock .d{ color:var(--accent); }
+
+  [data-palette="cockpit"] .card h3 svg.icon{ filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 55%, transparent)); }
+
+  [data-palette="cockpit"] input[type="text"], [data-palette="cockpit"] input[type="number"],
+  [data-palette="cockpit"] input[type="time"], [data-palette="cockpit"] textarea, [data-palette="cockpit"] select{
+    background:var(--bg-elev-2);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4) inset, 0 1px 0 rgba(255,255,255,0.03);
+  }
+
+  [data-palette="cockpit"] .chip, [data-palette="cockpit"] .cat-swatch{
+    box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 2px 4px rgba(0,0,0,0.35);
+    transition: box-shadow 120ms var(--ease), border-color var(--dur-med) var(--ease), color var(--dur-med) var(--ease);
+  }
+  [data-palette="cockpit"] .cat-swatch[data-on="true"]{
+    box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 0 9px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  [data-palette="cockpit"] .evt, [data-palette="cockpit"] .evt2{
+    box-shadow: 0 1px 0 rgba(255,255,255,0.3) inset, 0 2px 5px rgba(0,0,0,0.4);
+  }
+  [data-palette="cockpit"] .sched-item{
+    background:var(--bg-elev-2);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset, 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  [data-palette="cockpit"] .month-cell, [data-palette="cockpit"] .day-col{
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3) inset;
+  }
+  [data-palette="cockpit"] .month-cell.today{
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3) inset, 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent) inset;
+  }
+
 </style>
 </head>
 <body data-palette="clay">
